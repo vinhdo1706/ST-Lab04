@@ -39,5 +39,8 @@ Mỗi lần build_report khởi động server mới, chạy test qua HTTP, tắ
 
 Chỉ số avg_ms trong JUnit bao gồm thời gian testcase/fixture, không phải SLA một HTTP request. Mỗi assertion check() dùng response.elapsed <500 ms. API v2 không triển khai tính năng giả định như Idempotency-Key, giảm giá hay cơ chế transaction DB phân tán; các đề xuất nằm trong Problem Solving.
 
-### Bảo toàn baseline
-Hash SHA256 của canteen_api_v1.py gốc: ae91e249440b7d6d0d08820736b07075e620a2946238a9e7d855f78012508861. Colab %%writefile tự thêm một LF cuối file đối với 3 file gốc không có newline cuối; kiểm chứng hash với đúng một LF bổ sung khớp với manifest runtime. Không đổi nội dung logic của v1/api_server.py/test_report.py.
+## Bảo toàn mã nguồn gốc
+
+Mã nguồn API v1 được lưu riêng trong `canteen_api_v1.py` để phục vụ tái hiện lỗi và đối chiếu kết quả kiểm thử trước và sau khi sửa lỗi.
+
+Hai tệp hỗ trợ `api_server.py` và `test_report.py` được giữ nguyên logic theo tài liệu thực hành của giảng viên.
