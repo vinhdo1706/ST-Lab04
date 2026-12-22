@@ -1,0 +1,14 @@
+# Defect Report — EduCanteen API
+Kết quả chạy v1 trên Colab: 136 test, 121 PASS, 15 FAIL, 0 BLOCKED. Tất cả 15 test FAIL được tái hiện riêng bằng HTTP từ trạng thái seed mới. Các request chi tiết, body và trạng thái quan sát nằm trong reports/v1/manual_reproduction.json. Token test được biểu diễn bằng placeholder; không ghi token đang hoạt động. TC-136 trùng nguyên nhân DEF-01.
+ 
+| Defect | REQ / test ID | Tái hiện và mong đợi | Kết quả v1 | Nguyên nhân v1 | Severity / Priority | Sửa và regression |
+|---|---|---|---|---|---|---|
+| DEF-01 — limit sai gây 500 | REQ-01,12; TC-013,014,015,136 | PUBLIC GET /dishes?limit=abc, rỗng, 1.5; 422 INVALID_PARAM field limit, JSON | 500 INTERNAL_ERROR | dòng 146: int(limit) ném ValueError trước validation | High/P1: request sai do client lại thành lỗi máy chủ | parse_id(limit), xử lý None; TC-013–015,136 |
+| DEF-02 — ID Unicode không chuyển được | REQ-03,12; TC-030 | PUBLIC GET /dishes/²; 422 INVALID_PARAM field id | 500 | dòng 105: isdigit() đúng với ² nhưng int() lỗi | Medium/P2: input hiếm, phá hợp đồng | isdecimal và bắt ValueError; TC-030 |
+| DEF-03 — available sai | REQ-03,06,09; TC-025,051,104 | GET /dishes/8; STAFF POST món stock=0; SV1 mua hết kho rồi GET món; available=false | stock=0 nhưng available=true | dòng 101: >= 0 | High/P1: hiển thị món hết hàng là có hàng | > 0; TC-025,051,104 |
+| DEF-04 — STUDENT xóa món | REQ-05; TC-048 | STAFF tạo món; SV1 DELETE /dishes/id; 403, GET vẫn 200, số món không đổi | 204, GET 404, tổng giảm | dòng 212: require(request) không yêu cầu STAFF | Critical/P1: người không có quyền phá dữ liệu | require(request,"STAFF"); TC-048 và ma trận quyền |
+| DEF-05 — đơn lỗi trừ kho/kiểm tra sai thứ tự | REQ-08,09; TC-105,107,108 | SV1 POST /orders: món A đủ và B thiếu; hoặc B không tồn tại; 409/404 và tất cả kho giữ nguyên; nếu vừa thiếu kho và thiếu món, 404 trước 409 | (8,1)→(6,1); 20→18; trường hợp kết hợp trả 409 thay vì 404 | dòng 254–260: trộn kiểm tra tồn tại, kho, trừ kho trong một vòng | Critical/P1: sai tồn kho và hợp đồng | tách kiểm tra tồn tại, kiểm tra tồn kho, rồi commit; TC-105,107,108 |
+| DEF-06 — hủy đơn người khác | REQ-11; TC-120 | SV1 đặt 2 món, kho 20→18; SV2 POST /orders/id/cancel; 403, PENDING, kho 18 | 200 CANCELLED, kho 20 | dòng 294–297: thiếu kiểm tra chủ đơn | Critical/P1: broken object level authorization | kiểm tra owner hoặc STAFF trước trạng thái; TC-120 |
+| DEF-07 — chuyển từ DONE bằng null/rỗng | REQ-12; TC-129,130 | STAFF đưa PENDING→PREPARING→DONE; PATCH /orders/id/status body {} hoặc {"status":null}; 409 và DONE không đổi | {}: 500; null: 200, trạng thái null | dòng 318–320: get() của DONE và status thiếu/null đều None | High/P1: sai trạng thái hoặc 500 | từ chối next_status=None; TC-129,130 |
+
+Sau sửa: cùng 136 test, 136 PASS, 0 FAIL, 0 BLOCKED. Không đổi test để né lỗi. Severity thể hiện hậu quả, Priority thể hiện thứ tự cần sửa; P1 ưu tiên kiểm soát quyền và toàn vẹn dữ liệu trước các lỗi input.

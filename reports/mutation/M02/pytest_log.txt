@@ -1,0 +1,11 @@
+...............................................F........................ [ 52%]
+................................................................         [100%]
+=================================== FAILURES ===================================
+E   assert (204, 404, 10) == (403, 200, 11)
+      
+      At index 0 diff: 204 != 403
+      Use -v to get more diff
+/content/stlab04_assignment/test_staff.py:56: assert (204, 404, 10) == (403, 200, 11)
+=========================== short test summary info ============================
+FAILED test_staff.py::TestReq05StaffOnly::test_auth_staff_only_no_state_change[student-403-FORBIDDEN-DELETE]
+1 failed, 135 passed in 2.80s

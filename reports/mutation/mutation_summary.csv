@@ -1,0 +1,6 @@
+﻿mutant,requirement,change,result,fail,blocked,tests
+M01,REQ-03,available: > thành >=,KILLED,3,0,TC-025 test_edge_available_matches_stock[8-0-False]; TC-051 test_edge_create_valid_bounds[min-name-price-stock]; TC-104 test_edge_exact_stock_depleted
+M02,REQ-05,Bỏ role STAFF khi DELETE,KILLED,1,0,TC-048 test_auth_staff_only_no_state_change[student-403-FORBIDDEN-DELETE]
+M03,REQ-09,Cho phép đặt vượt kho 1 món,KILLED,2,2,TC-105 test_negative_out_of_stock_atomic[shortage-last]; TC-107 test_negative_out_of_stock_atomic[shortage-first]
+M04,REQ-11,Bỏ kiểm tra chủ đơn ở cancel,KILLED,1,0,TC-120 test_auth_cancel_other_order_no_state_change[other-403-FORBIDDEN]
+M05,REQ-08,Tổng tiền cộng thêm 1000,KILLED,4,0,TC-082 test_positive_order_total_independent; TC-083 test_edge_quantity_bounds[1]; TC-084 test_edge_quantity_bounds[10]; TC-085 test_edge_five_lines

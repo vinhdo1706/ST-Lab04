@@ -1,0 +1,38 @@
+{
+  "3.1": {
+    "status": [
+      201,
+      201
+    ],
+    "ids": [
+      1,
+      2
+    ],
+    "stock_before": 3,
+    "stock_after": 1,
+    "conclusion": "API v2 không thực hiện Idempotency-Key; tính năng giả định chưa triển khai."
+  },
+  "3.2": {
+    "status": [
+      409,
+      201
+    ],
+    "stock_before": 1,
+    "stock_after": 0
+  },
+  "3.3": {
+    "other_status": [
+      403,
+      403,
+      403
+    ],
+    "owner_status": "PENDING",
+    "stock_before_attempt": 3,
+    "stock_after": 3
+  },
+  "3.4": {
+    "": 422,
+    "abc": 422,
+    "20": 200
+  }
+}

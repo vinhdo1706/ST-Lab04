@@ -1,0 +1,100 @@
+--- canteen_api_v1.py	2026-12-22 15:52:39.578641939 +0700
++++ canteen_api.py	2026-12-22 15:55:10.540314316 +0700
+@@ -7,7 +7,7 @@
+ from fastapi import FastAPI, Request
+ from fastapi.responses import JSONResponse, Response
+ 
+-app = FastAPI(title="EduCanteen API", version="1.0")
++app = FastAPI(title="EduCanteen API", version="2.0")
+ 
+ USERS = {  # tài khoản test (mật khẩu chỉ dùng cho môi trường học)
+     "staff@edu.vn": {"id": 100, "password": "Staff@123", "role": "STAFF"},
+@@ -98,11 +98,18 @@
+ 
+ 
+ def public(dish):
+-    return {**dish, "available": dish["stock"] >= 0}
++    # DEF-03 (REQ-03/06/09): hết hàng không khả dụng.
++    return {**dish, "available": dish["stock"] > 0}
+ 
+ 
+ def parse_id(raw):
+-    return int(raw) if raw.isdigit() else None
++    # DEF-02 (REQ-03/12): isdigit() nhận cả ký tự không đổi được sang int.
++    if not raw.isdecimal():
++        return None
++    try:
++        return int(raw)
++    except ValueError:
++        return None
+ 
+ 
+ @app.middleware("http")
+@@ -143,10 +150,11 @@
+ # ---------- món ăn ----------
+ @app.get("/dishes")
+ def list_dishes(category: str = "", available: str = "", page: str = "1", limit: str = "5"):
+-    page_no, size = parse_id(page), int(limit)
++    # DEF-01 (REQ-01/12): kiểm tra limit trước khi dùng.
++    page_no, size = parse_id(page), parse_id(limit)
+     if page_no is None or page_no < 1:
+         return error(422, "INVALID_PARAM", "page phải là số nguyên ≥ 1", "page")
+-    if size < 1 or size > 20:
++    if size is None or size < 1 or size > 20:
+         return error(422, "INVALID_PARAM", "limit phải là số nguyên 1–20", "limit")
+     cat = category.strip().upper()
+     if cat and cat not in CATEGORIES:
+@@ -209,7 +217,8 @@
+ 
+ @app.delete("/dishes/{dish_id}")
+ def delete_dish(dish_id: str, request: Request):
+-    user, err = require(request)
++    # DEF-04 (REQ-05): chỉ STAFF mới được xóa món.
++    user, err = require(request, "STAFF")
+     if err:
+         return err
+     did = parse_id(dish_id)
+@@ -250,13 +259,18 @@
+     bad = validate_items(body.get("items"))
+     if bad:
+         return error(422, "VALIDATION_ERROR", bad, "items")
+-    lines = []
++    # DEF-05 (REQ-08/09): xác minh tất cả món, rồi tất cả tồn kho,
++    # chỉ thay đổi dữ liệu sau khi toàn bộ đơn hợp lệ.
+     for line in body["items"]:
+-        dish = DISHES.get(line["dish_id"])
+-        if dish is None:
++        if line["dish_id"] not in DISHES:
+             return error(404, "DISH_NOT_FOUND", "Không tìm thấy món", dish_id=line["dish_id"])
++    for line in body["items"]:
++        dish = DISHES[line["dish_id"]]
+         if line["quantity"] > dish["stock"]:
+             return error(409, "OUT_OF_STOCK", "Món không đủ số lượng", dish_id=dish["id"])
++    lines = []
++    for line in body["items"]:
++        dish = DISHES[line["dish_id"]]
+         dish["stock"] -= line["quantity"]
+         lines.append({"dish_id": dish["id"], "quantity": line["quantity"], "unit_price": dish["price"],
+                       "line_total": line["quantity"] * dish["price"]})
+@@ -294,6 +308,9 @@
+     user, order, err = find_order(request, order_id)
+     if err:
+         return err
++    # DEF-06 (REQ-11): kiểm tra sở hữu trước trạng thái và thay đổi kho.
++    if user["role"] != "STAFF" and order["student_id"] != user["id"]:
++        return error(403, "FORBIDDEN", "Không phải đơn của bạn")
+     if order["status"] != "PENDING":
+         return error(409, "INVALID_STATUS", "Chỉ hủy được đơn đang chờ")
+     for line in order["items"]:
+@@ -315,7 +332,9 @@
+     if err:
+         return err
+     order = ORDERS[oid]
+-    if body.get("status") != NEXT_STATUS.get(order["status"]):
++    # DEF-07 (REQ-12): trạng thái cuối không có bước tiếp theo.
++    next_status = NEXT_STATUS.get(order["status"])
++    if next_status is None or body.get("status") != next_status:
+         return error(409, "INVALID_TRANSITION", f"Không chuyển được từ {order['status']}", "status")
+     order["status"] = body["status"]
+     return order
+\ No newline at end of file

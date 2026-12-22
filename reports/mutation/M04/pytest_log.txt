@@ -1,0 +1,11 @@
+........................................................................ [ 52%]
+...............................................F................         [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert (200, 'CANCELLED', 20) == (403, 'PENDING', 18)
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+/content/stlab04_assignment/test_orders.py:173: AssertionError: assert (200, 'CANCELLED', 20) == (403, 'PENDING', 18)
+=========================== short test summary info ============================
+FAILED test_orders.py::TestReq11Cancel::test_auth_cancel_other_order_no_state_change[other-403-FORBIDDEN]
+1 failed, 135 passed in 2.92s

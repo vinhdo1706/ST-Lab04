@@ -1,0 +1,14 @@
+........................F.........................F..................... [ 52%]
+...............................F................................         [100%]
+=================================== FAILURES ===================================
+E   assert True is False
+/content/stlab04_assignment/test_dishes.py:71: assert True is False
+E   assert True is (0 > 0)
+/content/stlab04_assignment/test_staff.py:90: assert True is (0 > 0)
+E   assert (0 == 0 and True is False)
+/content/stlab04_assignment/test_orders.py:75: assert (0 == 0 and True is False)
+=========================== short test summary info ============================
+FAILED test_dishes.py::TestReq03DishDetail::test_edge_available_matches_stock[8-0-False]
+FAILED test_staff.py::TestReq06CreateDish::test_edge_create_valid_bounds[min-name-price-stock]
+FAILED test_orders.py::TestReq09Stock::test_edge_exact_stock_depleted - asser...
+3 failed, 133 passed in 3.73s

@@ -1,0 +1,63 @@
+............FFF.........F....F.................F..F..................... [ 52%]
+...............................FF.FF...........F........FF.....F         [100%]
+=================================== FAILURES ===================================
+E   AssertionError: Expected 422, actual 500: {"error":{"code":"INTERNAL_ERROR","message":"Lỗi máy chủ"}}
+/content/stlab04_assignment/checks.py:7: AssertionError: Expected 422, actual 500: {"error":{"code":"INTERNAL_ERROR","message":"Lỗi máy chủ"}}
+E   AssertionError: Expected 422, actual 500: {"error":{"code":"INTERNAL_ERROR","message":"Lỗi máy chủ"}}
+/content/stlab04_assignment/checks.py:7: AssertionError: Expected 422, actual 500: {"error":{"code":"INTERNAL_ERROR","message":"Lỗi máy chủ"}}
+E   AssertionError: Expected 422, actual 500: {"error":{"code":"INTERNAL_ERROR","message":"Lỗi máy chủ"}}
+/content/stlab04_assignment/checks.py:7: AssertionError: Expected 422, actual 500: {"error":{"code":"INTERNAL_ERROR","message":"Lỗi máy chủ"}}
+E   assert True is False
+/content/stlab04_assignment/test_dishes.py:71: assert True is False
+E   AssertionError: Expected 422, actual 500: {"error":{"code":"INTERNAL_ERROR","message":"Lỗi máy chủ"}}
+/content/stlab04_assignment/checks.py:7: AssertionError: Expected 422, actual 500: {"error":{"code":"INTERNAL_ERROR","message":"Lỗi máy chủ"}}
+E   assert (204, 404, 10) == (403, 200, 11)
+      
+      At index 0 diff: 204 != 403
+      Use -v to get more diff
+/content/stlab04_assignment/test_staff.py:56: assert (204, 404, 10) == (403, 200, 11)
+E   assert True is (0 > 0)
+/content/stlab04_assignment/test_staff.py:90: assert True is (0 > 0)
+E   assert (0 == 0 and True is False)
+/content/stlab04_assignment/test_orders.py:75: assert (0 == 0 and True is False)
+E   AssertionError: Stocks expected (8, 1), actual (6, 1)
+    assert (6, 1) == (8, 1)
+      
+      At index 0 diff: 6 != 8
+      Use -v to get more diff
+/content/stlab04_assignment/test_orders.py:89: AssertionError: Stocks expected (8, 1), actual (6, 1)
+E   assert (999999 == 999999 and 18 == 20)
+/content/stlab04_assignment/test_orders.py:97: assert (999999 == 999999 and 18 == 20)
+E   AssertionError: Expected 404, actual 409: {"error":{"code":"OUT_OF_STOCK","message":"Món không đủ số lượng","dish_id":48}}
+/content/stlab04_assignment/checks.py:7: AssertionError: Expected 404, actual 409: {"error":{"code":"OUT_OF_STOCK","message":"Món không đủ số lượng","dish_id":48}}
+E   AssertionError: assert (200, 'CANCELLED', 20) == (403, 'PENDING', 18)
+      
+      At index 0 diff: 200 != 403
+      Use -v to get more diff
+/content/stlab04_assignment/test_orders.py:173: AssertionError: assert (200, 'CANCELLED', 20) == (403, 'PENDING', 18)
+E   AssertionError: Expected 409, actual 500: {"error":{"code":"INTERNAL_ERROR","message":"Lỗi máy chủ"}}
+/content/stlab04_assignment/checks.py:7: AssertionError: Expected 409, actual 500: {"error":{"code":"INTERNAL_ERROR","message":"Lỗi máy chủ"}}
+E   AssertionError: Expected 409, actual 200: {"id":27,"student_id":1,"status":null,"items":[{"dish_id":69,"quantity":1,"unit_price":25000,"line_total":25000}],"total":25000,"created_at":"2026-12-22T08:51:03+00:00"}
+/content/stlab04_assignment/checks.py:7: AssertionError: Expected 409, actual 200: {"id":27,"student_id":1,"status":null,"items":[{"dish_id":69,"quantity":1,"unit_price":25000,"line_total":25000}],"total":25000,"created_at":"2026-12-22T08:51:03+00:00"}
+E   AssertionError: [('page_bad', 422), ('limit_empty', 500), ('limit_bad', 500), ('bad_id', 422), ('bad_json', 400), ('empty_items', 422), ...]
+    assert False
+     +  where False = all(<generator object TestReq12StatusAndContract.test_negative_never_5xx.<locals>.<genexpr> at 0x7f554ab017e0>)
+/content/stlab04_assignment/test_orders.py:228: AssertionError: [('page_bad', 422), ('limit_empty', 500), ('limit_bad', 500), ('bad_id', 422), ('bad_json', 400), ('empty_items', 422), ...]
+- Generated html report: file:///content/stlab04_assignment/reports/v1/pytest_report.html -
+=========================== short test summary info ============================
+FAILED test_dishes.py::TestReq01Pagination::test_negative_invalid_parameter[limit-abc]
+FAILED test_dishes.py::TestReq01Pagination::test_negative_invalid_parameter[limit-]
+FAILED test_dishes.py::TestReq01Pagination::test_negative_invalid_parameter[limit-1.5]
+FAILED test_dishes.py::TestReq03DishDetail::test_edge_available_matches_stock[8-0-False]
+FAILED test_dishes.py::TestReq03DishDetail::test_negative_nonnumeric_id[\xb2]
+FAILED test_staff.py::TestReq05StaffOnly::test_auth_staff_only_no_state_change[student-403-FORBIDDEN-DELETE]
+FAILED test_staff.py::TestReq06CreateDish::test_edge_create_valid_bounds[min-name-price-stock]
+FAILED test_orders.py::TestReq09Stock::test_edge_exact_stock_depleted - asser...
+FAILED test_orders.py::TestReq09Stock::test_negative_out_of_stock_atomic[shortage-last]
+FAILED test_orders.py::TestReq09Stock::test_negative_missing_dish_atomic - as...
+FAILED test_orders.py::TestReq09Stock::test_negative_missing_before_stock_validation
+FAILED test_orders.py::TestReq11Cancel::test_auth_cancel_other_order_no_state_change[other-403-FORBIDDEN]
+FAILED test_orders.py::TestReq12StatusAndContract::test_negative_terminal_transition[missing]
+FAILED test_orders.py::TestReq12StatusAndContract::test_negative_terminal_transition[null]
+FAILED test_orders.py::TestReq12StatusAndContract::test_negative_never_5xx - ...
+15 failed, 121 passed in 4.61s

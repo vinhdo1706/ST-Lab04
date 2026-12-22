@@ -1,0 +1,34 @@
+........................................................................ [ 52%]
+................................FEFE..............................       [100%]
+==================================== ERRORS ====================================
+_ ERROR at teardown of TestReq09Stock.test_negative_out_of_stock_atomic[shortage-last] _
+E   AssertionError: Cleanup dish 44: 409
+    assert 409 in (204, 404)
+     +  where 409 = <Response [409]>.status_code
+_ ERROR at teardown of TestReq09Stock.test_negative_out_of_stock_atomic[shortage-first] _
+E   AssertionError: Cleanup dish 46: 409
+    assert 409 in (204, 404)
+     +  where 409 = <Response [409]>.status_code
+=================================== FAILURES ===================================
+E   jsonschema.exceptions.ValidationError: -1 is less than the minimum of 0
+    
+    Failed validating 'minimum' in schema['properties']['stock']:
+        {'type': 'integer', 'minimum': 0, 'maximum': 500}
+    
+    On instance['stock']:
+        -1
+/usr/local/lib/python3.13/dist-packages/jsonschema/validators.py:450: jsonschema.exceptions.ValidationError: -1 is less than the minimum of 0
+E   jsonschema.exceptions.ValidationError: -1 is less than the minimum of 0
+    
+    Failed validating 'minimum' in schema['properties']['stock']:
+        {'type': 'integer', 'minimum': 0, 'maximum': 500}
+    
+    On instance['stock']:
+        -1
+/usr/local/lib/python3.13/dist-packages/jsonschema/validators.py:450: jsonschema.exceptions.ValidationError: -1 is less than the minimum of 0
+=========================== short test summary info ============================
+FAILED test_orders.py::TestReq09Stock::test_negative_out_of_stock_atomic[shortage-last]
+FAILED test_orders.py::TestReq09Stock::test_negative_out_of_stock_atomic[shortage-first]
+ERROR test_orders.py::TestReq09Stock::test_negative_out_of_stock_atomic[shortage-last]
+ERROR test_orders.py::TestReq09Stock::test_negative_out_of_stock_atomic[shortage-first]
+2 failed, 134 passed, 2 errors in 3.58s

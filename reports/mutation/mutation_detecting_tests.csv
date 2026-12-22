@@ -1,0 +1,12 @@
+﻿mutant,canonical_test_id,test_name,mutant_local_id
+M01,TC-025,test_edge_available_matches_stock[8-0-False],TC-025
+M01,TC-051,test_edge_create_valid_bounds[min-name-price-stock],TC-051
+M01,TC-104,test_edge_exact_stock_depleted,TC-104
+M02,TC-048,test_auth_staff_only_no_state_change[student-403-FORBIDDEN-DELETE],TC-048
+M03,TC-105,test_negative_out_of_stock_atomic[shortage-last],TC-105
+M03,TC-106,test_negative_out_of_stock_atomic[shortage-first],TC-107
+M04,TC-120,test_auth_cancel_other_order_no_state_change[other-403-FORBIDDEN],TC-120
+M05,TC-082,test_positive_order_total_independent,TC-082
+M05,TC-083,test_edge_quantity_bounds[1],TC-083
+M05,TC-084,test_edge_quantity_bounds[10],TC-084
+M05,TC-085,test_edge_five_lines,TC-085

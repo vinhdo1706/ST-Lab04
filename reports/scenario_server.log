@@ -1,0 +1,32 @@
+INFO:     Started server process [2777]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8202 (Press CTRL+C to quit)
+INFO:     127.0.0.1:57176 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57178 - "POST /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57192 - "POST /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57200 - "POST /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57202 - "POST /dishes HTTP/1.1" 201 Created
+INFO:     127.0.0.1:57214 - "POST /orders HTTP/1.1" 201 Created
+INFO:     127.0.0.1:57228 - "POST /orders HTTP/1.1" 201 Created
+INFO:     127.0.0.1:57242 - "GET /dishes/11 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57252 - "POST /dishes HTTP/1.1" 201 Created
+INFO:     127.0.0.1:57254 - "POST /orders HTTP/1.1" 201 Created
+INFO:     127.0.0.1:57264 - "POST /orders HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:57272 - "GET /dishes/12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57288 - "GET /dishes/12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57292 - "POST /dishes HTTP/1.1" 201 Created
+INFO:     127.0.0.1:57298 - "POST /orders HTTP/1.1" 201 Created
+INFO:     127.0.0.1:57300 - "GET /orders/4 HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:57314 - "POST /orders/4/cancel HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:57326 - "PATCH /orders/4/status HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:57340 - "GET /orders/4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57348 - "GET /dishes/13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57354 - "GET /dishes/13 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57358 - "GET /dishes?limit= HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:57372 - "GET /dishes?limit=abc HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:57376 - "GET /dishes?limit=20 HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [2777]

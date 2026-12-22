@@ -1,0 +1,251 @@
+﻿REQ,Test,Loại chính,Endpoint,Dữ liệu tham số,"Arrange, Act, Assert / mong đợi",Nguồn
+REQ-01,test_positive_default_page_has_5_items,positive,GET /dishes,Không tham số hóa,"r = api.get(""/dishes"")
+body = check(r, 200, DISH_PAGE)
+assert (body[""page""], body[""limit""], body[""total""], body[""total_pages""]) == (1, 5, 10, 2)
+assert [d[""id""] for d in body[""items""]] == [1, 2, 3, 4, 5]",test_dishes.py:8
+REQ-01,test_positive_page_two_no_overlap,positive,GET /dishes,Không tham số hóa,"first = check(api.get(""/dishes""), 200, DISH_PAGE)
+second = check(api.get(""/dishes"", params={""page"": 2}), 200, DISH_PAGE)
+assert [d[""id""] for d in second[""items""]] == [6, 7, 8, 9, 10]
+assert not {d[""id""] for d in first[""items""]} & {d[""id""] for d in second[""items""]}
+assert second[""page""] == 2 and second[""total""] == 10",test_dishes.py:15
+REQ-01,test_edge_pagination_bounds,edge,GET /dishes,"pytest.mark.parametrize('page,limit,count,pages', [(1, 1, 1, 10), (1, 20, 10, 1), (3, 5, 0, 2)])","body = check(api.get(""/dishes"", params={""page"": page, ""limit"": limit}), 200, DISH_PAGE)
+assert (body[""page""], body[""limit""], len(body[""items""]), body[""total_pages""]) == (page, limit, count, pages)
+assert body[""total""] == 10",test_dishes.py:23
+REQ-01,test_negative_invalid_parameter,negative,GET /dishes,"pytest.mark.parametrize('field,value', [('page', 0), ('page', -1), ('page', 'abc'), ('page', 1.5), ('page', ''), ('limit', 0), ('limit', 21), ('limit', 'abc'), ('limit', ''), ('limit', 1.5)])","check(api.get(""/dishes"", params={field: value}), 422, code=""INVALID_PARAM"", field=field)",test_dishes.py:32
+REQ-02,test_positive_category_filter,positive,GET /dishes,"pytest.mark.parametrize('category,expected', [('RICE', [1, 2]), ('noodle', [3, 4, 5]), ('DrInK', [6, 7, 8]), ('SNACK', [9, 10])])","data = check(api.get(""/dishes"", params={""category"": category}), 200, DISH_PAGE)
+assert [d[""id""] for d in data[""items""]] == expected
+assert data[""total""] == len(expected)
+assert all(d[""category""] == category.upper() for d in data[""items""])",test_dishes.py:40
+REQ-02,test_positive_available_only,positive,GET /dishes,Không tham số hóa,"body = check(api.get(""/dishes"", params={""available"": ""true"", ""limit"": 20}), 200, DISH_PAGE)
+assert body[""total""] == 9
+assert {d[""id""] for d in body[""items""]} == set(range(1,11)) - {8}
+assert all(d[""stock""] > 0 and d[""available""] is True for d in body[""items""])",test_dishes.py:46
+REQ-02,test_edge_combined_filter,edge,GET /dishes,Không tham số hóa,"data = check(api.get(""/dishes"", params={""category"":""drink"",""available"":""true"",""limit"":1,""page"":2}), 200, DISH_PAGE)
+assert [d[""id""] for d in data[""items""]] == [7]
+assert (data[""total""], data[""total_pages""]) == (2,2)",test_dishes.py:52
+REQ-02,test_negative_unknown_category,negative,GET /dishes,"pytest.mark.parametrize('category', ['OTHER', '123'])","check(api.get(""/dishes"", params={""category"": category}), 422, code=""INVALID_PARAM"", field=""category"")",test_dishes.py:58
+REQ-03,test_positive_detail_matches_seed,positive,GET /dishes/{id},Không tham số hóa,"body = check(api.get(""/dishes/1""), 200, DISH)
+assert body == {""id"":1,""name"":""Cơm gà xối mỡ"",""category"":""RICE"",""price"":35000,""stock"":20,""available"":True}",test_dishes.py:63
+REQ-03,test_edge_available_matches_stock,edge,GET /dishes/{id},"pytest.mark.parametrize('did,quantity,expected', [(8, 0, False), (10, 2, True)])","body = check(api.get(f""/dishes/{did}""), 200, DISH)
+assert body[""id""] == did and body[""stock""] == quantity
+assert body[""available""] is expected",test_dishes.py:68
+REQ-03,test_negative_missing_dish,negative,GET /dishes/{id},Không tham số hóa,"check(api.get(""/dishes/999999""), 404, code=""DISH_NOT_FOUND"")",test_dishes.py:73
+REQ-03,test_negative_nonnumeric_id,negative,GET /dishes/{id},"pytest.mark.parametrize('value', ['abc', '1.2', '²'])","check(api.get(f""/dishes/{value}""), 422, code=""INVALID_PARAM"", field=""id"")",test_dishes.py:77
+REQ-04,test_positive_login_role,positive,POST /auth/login,"pytest.mark.parametrize('role,expected', [('STAFF', 'STAFF'), ('SV1', 'STUDENT'), ('SV2', 'STUDENT')])","data = check(api.post(""/auth/login"", json=account(role)), 200, LOGIN)
+assert data[""role""] == expected",test_staff.py:10
+REQ-04,test_negative_wrong_password_returns_401,negative,POST /auth/login,Không tham số hóa,"check(api.post(""/auth/login"", json=account(""SV1"")), 200, LOGIN)
+try:
+            check(api.post(""/auth/login"", json={**account(""SV1""), ""password"":""sai""}), 401, code=""INVALID_CREDENTIALS"")
+        finally:
+            check(api.post(""/auth/login"", json=account(""SV1"")), 200, LOGIN)",test_staff.py:14
+REQ-04,test_negative_invalid_login_fields,negative,POST /auth/login,"pytest.mark.parametrize('field,value,omit', [('email', None, True), ('password', None, True), ('email', 42, False), ('password', False, False)])","payload = account(""SV1"")
+if omit:
+            payload.pop(field)
+        else:
+            payload[field] = value
+check(api.post(""/auth/login"", json=payload), 422, code=""VALIDATION_ERROR"", field=field)",test_staff.py:25
+REQ-04,test_edge_lockout_sv3,edge,POST /auth/login,Không tham số hóa,"credentials = account(""SV3"")
+for _ in range(3):
+            check(api.post(""/auth/login"", json={**credentials, ""password"":""sai""}), 401, code=""INVALID_CREDENTIALS"")
+check(api.post(""/auth/login"", json=credentials), 429, code=""TOO_MANY_ATTEMPTS"")
+check(api.post(""/auth/login"", json={**credentials,""password"":""sai""}), 429, code=""TOO_MANY_ATTEMPTS"")",test_staff.py:33
+REQ-05,test_auth_staff_only_no_state_change,auth,POST/PATCH/DELETE /dishes,"pytest.mark.parametrize('method', ['POST', 'PATCH', 'DELETE']); pytest.mark.parametrize('auth,expected,code', [('missing', 401, 'UNAUTHORIZED'), ('invalid', 401, 'UNAUTHORIZED'), ('student', 403, 'FORBIDDEN')])","did = fresh_dish[""id""]
+headers = {""missing"":{}, ""invalid"":{""Authorization"":""Bearer invalid-test-token""}, ""student"":sv1_headers}[auth]
+before = check(api.get(""/dishes"", params={""limit"":20}), 200, DISH_PAGE)
+path = ""/dishes"" if method == ""POST"" else f""/dishes/{did}""
+kwargs = {""json"": dish_payload()} if method == ""POST"" else {""json"":{""stock"":2}} if method == ""PATCH"" else {}
+r = api.request(method, path, headers=headers, **kwargs)
+after_detail = api.get(f""/dishes/{did}"")
+after = check(api.get(""/dishes"", params={""limit"":20}), 200, DISH_PAGE)
+assert (r.status_code, after_detail.status_code, after[""total""]) == (expected, 200, before[""total""])
+check(r, expected, code=code)
+assert check(after_detail, 200, DISH) == fresh_dish
+assert after == before",test_staff.py:46
+REQ-05,test_positive_staff_can_manage,positive,POST/PATCH/DELETE /dishes,Không tham số hóa,"payload, r = create_dish()
+data = check(r, 201, DISH)
+location(r, ""dishes"", data)
+assert all(data[k] == v for k,v in payload.items())
+did = data[""id""]
+updated = check(api.patch(f""/dishes/{did}"", headers=staff_headers, json={""stock"":7}), 200, DISH)
+assert updated[""stock""] == 7
+check(api.delete(f""/dishes/{did}"", headers=staff_headers), 204)
+check(api.get(f""/dishes/{did}""), 404, code=""DISH_NOT_FOUND"")",test_staff.py:61
+REQ-06,test_positive_create_location_and_get,positive,POST /dishes,Không tham số hóa,"payload, r = create_dish()
+body = check(r, 201, DISH)
+location(r, ""dishes"", body)
+assert all(body[k] == v for k,v in payload.items()) and body[""available""]
+assert check(api.get(r.headers[""Location""]), 200, DISH) == body",test_staff.py:74
+REQ-06,test_edge_create_valid_bounds,edge,POST /dishes,"pytest.mark.parametrize('changes', [{'name': 'A2', 'price': 1000, 'stock': 0}, {'name': 'X' * 60, 'price': 200000, 'stock': 500}], ids=['min-name-price-stock', 'max-name-price-stock'])","payload, r = create_dish(**changes)
+body = check(r, 201, DISH)
+location(r, ""dishes"", body)
+assert all(body[k] == v for k,v in payload.items())
+assert body[""available""] is (payload[""stock""] > 0)
+assert check(api.get(r.headers[""Location""]), 200, DISH) == body",test_staff.py:85
+REQ-06,test_negative_validation,negative,POST /dishes,"pytest.mark.parametrize('field,value', [('name', 'A'), ('name', 'X' * 61), ('name', 123), ('name', '  '), ('category', 'OTHER'), ('price', 999), ('price', 1500), ('price', 201000), ('price', '25000'), ('price', True), ('stock', -1), ('stock', 501), ('stock', 1.5), ('stock', True)])","check(api.post(""/dishes"", headers=staff_headers, json=dish_payload(**{field:value})), 422, code=""VALIDATION_ERROR"", field=field)",test_staff.py:98
+REQ-06,test_negative_missing_field,negative,POST /dishes,"pytest.mark.parametrize('field', ['name', 'category', 'price', 'stock'])","payload = dish_payload()
+payload.pop(field)
+check(api.post(""/dishes"", headers=staff_headers, json=payload), 422, code=""VALIDATION_ERROR"", field=field)",test_staff.py:102
+REQ-06,test_negative_duplicate_case_insensitive,negative,POST /dishes,Không tham số hóa,"payload, r = create_dish()
+check(r, 201, DISH)
+check(api.post(""/dishes"", headers=staff_headers, json={**payload,""name"":payload[""name""].swapcase()}),
+              409, code=""DUPLICATE_NAME"", field=""name"")",test_staff.py:107
+REQ-06,test_negative_malformed_json,negative,POST /dishes,Không tham số hóa,"check(api.post(""/dishes"", headers={**staff_headers,""Content-Type"":""application/json""}, data=""{""),
+              400, code=""INVALID_JSON"")",test_staff.py:113
+REQ-06,test_negative_wrong_content_type,negative,POST /dishes,Không tham số hóa,"check(api.post(""/dishes"", headers={**staff_headers,""Content-Type"":""text/plain""}, data=""dish""),
+              415, code=""UNSUPPORTED_MEDIA_TYPE"")",test_staff.py:117
+REQ-07,test_positive_patch_partial,positive,PATCH/DELETE /dishes/{id},Không tham số hóa,"path = f""/dishes/{fresh_dish['id']}""
+data = check(api.patch(path, headers=staff_headers, json={""price"":30000}), 200, DISH)
+assert data == {**fresh_dish,""price"":30000}
+assert check(api.get(path), 200, DISH) == data",test_staff.py:123
+REQ-07,test_positive_delete_and_get,positive,PATCH/DELETE /dishes/{id},Không tham số hóa,"path = f""/dishes/{fresh_dish['id']}""
+check(api.delete(path, headers=staff_headers), 204)
+check(api.get(path), 404, code=""DISH_NOT_FOUND"")",test_staff.py:129
+REQ-07,test_negative_delete_pending_order,negative,PATCH/DELETE /dishes/{id},Không tham số hóa,"did = fresh_dish[""id""]
+r = order(items=[{""dish_id"":did,""quantity"":1}])
+assert r.status_code == 201
+before = check(api.get(f""/dishes/{did}""), 200, DISH)
+check(api.delete(f""/dishes/{did}"", headers=staff_headers), 409, code=""DISH_IN_USE"")
+assert check(api.get(f""/dishes/{did}""), 200, DISH) == before
+assert api.get(f""/orders/{r.json()['id']}"", headers=sv1_headers).json()[""status""] == ""PENDING""",test_staff.py:134
+REQ-07,test_negative_patch_invalid_unchanged,negative,PATCH/DELETE /dishes/{id},"pytest.mark.parametrize('key,value', [('price', 1500), ('stock', -1), ('name', 'A')])","path = f""/dishes/{fresh_dish['id']}""
+check(api.patch(path, headers=staff_headers, json={key:value}), 422, code=""VALIDATION_ERROR"", field=key)
+assert check(api.get(path), 200, DISH) == fresh_dish",test_staff.py:144
+REQ-07,test_negative_missing_dish,negative,PATCH/DELETE /dishes/{id},"pytest.mark.parametrize('method', ['PATCH', 'DELETE'])","kwargs = {""json"":{""stock"":1}} if method == ""PATCH"" else {}
+check(api.request(method, ""/dishes/999999"", headers=staff_headers, **kwargs), 404, code=""DISH_NOT_FOUND"")",test_staff.py:150
+REQ-08,test_positive_order_total_independent,positive,POST /orders,Không tham số hóa,"_, first = create_dish(price=35000)
+_, second = create_dish(price=15000)
+a,b = first.json()[""id""], second.json()[""id""]
+r = order(items=[line(a,2),line(b,1)])
+data = order_body(r, [
+            {**line(a,2),""unit_price"":35000,""line_total"":70000},
+            {**line(b,1),""unit_price"":15000,""line_total"":15000},
+        ],85000)
+assert check(api.get(f""/orders/{data['id']}"", headers=sv1_headers), 200, ORDER) == data",test_orders.py:21
+REQ-08,test_edge_quantity_bounds,edge,POST /orders,"pytest.mark.parametrize('quantity', [1, 10])","did = fresh_dish[""id""]
+order_body(order(items=[line(did,quantity)]),
+                   [{**line(did,quantity),""unit_price"":25000,""line_total"":quantity*25000}], quantity*25000)",test_orders.py:33
+REQ-08,test_edge_five_lines,edge,POST /orders,Không tham số hóa,"ids = [create_dish(price=1000)[1].json()[""id""] for _ in range(5)]
+order_body(order(items=[line(x,1) for x in ids]),
+                   [{**line(x,1),""unit_price"":1000,""line_total"":1000} for x in ids],5000)",test_orders.py:38
+REQ-08,test_negative_invalid_items,negative,POST /orders,"pytest.mark.parametrize('items', [[], None, {}, [line(1, 1)] * 6, [line(1, 0)], [line(1, 11)], [line(1, 1.5)], [line(1, True)], [line('1', 1)], [line(1, 1), line(1, 2)], [{'dish_id': 1}], [line(0, 1)]], ids=['empty', 'null', 'object', 'six', 'q0', 'q11', 'fraction', 'bool', 'id-str', 'duplicate', 'no-qty', 'id0'])","check(api.post(""/orders"", headers=sv1_headers, json={""items"":items}),422,code=""VALIDATION_ERROR"",field=""items"")",test_orders.py:47
+REQ-08,test_auth_order_student_only,auth,POST /orders,"pytest.mark.parametrize('role,status,code', [('missing', 401, 'UNAUTHORIZED'), ('invalid', 401, 'UNAUTHORIZED'), ('staff', 403, 'FORBIDDEN')])","headers = {""missing"":{}, ""invalid"":{""Authorization"":""Bearer invalid-test-token""}, ""staff"":staff_headers}[role]
+check(api.post(""/orders"", headers=headers, data=""{""),status,code=code)",test_orders.py:51
+REQ-08,test_negative_order_json_contract,negative,POST /orders,"pytest.mark.parametrize('ctype,body,status,code', [('text/plain', '{}', 415, 'UNSUPPORTED_MEDIA_TYPE'), ('application/json', '{', 400, 'INVALID_JSON')])","check(api.post(""/orders"",headers={**sv1_headers,""Content-Type"":ctype},data=body),status,code=code)",test_orders.py:59
+REQ-09,test_positive_stock_decreased,positive,POST /orders; GET /dishes/{id},Không tham số hóa,"_, a = create_dish(stock=12)
+_, b = create_dish(stock=10)
+aid,bid = a.json()[""id""],b.json()[""id""]
+data = check(order(items=[line(aid,2),line(bid,3)]),201,ORDER)
+assert data[""status""] == ""PENDING"" and (stock(api,aid),stock(api,bid)) == (10,7)",test_orders.py:64
+REQ-09,test_edge_exact_stock_depleted,edge,POST /orders; GET /dishes/{id},Không tham số hóa,"_, r = create_dish(stock=2)
+did = r.json()[""id""]
+check(order(items=[line(did,2)]),201,ORDER)
+body = check(api.get(f""/dishes/{did}""),200,DISH)
+assert body[""stock""] == 0 and body[""available""] is False",test_orders.py:70
+REQ-09,test_negative_out_of_stock_atomic,negative,POST /orders; GET /dishes/{id},"pytest.mark.parametrize('reverse', [False, True], ids=['shortage-last', 'shortage-first'])","_, a = create_dish(stock=8)
+_, b = create_dish(stock=1)
+aid,bid = a.json()[""id""],b.json()[""id""]
+items = [line(aid,2),line(bid,2)]
+if reverse:
+            items.reverse()
+before = (stock(api,aid),stock(api,bid))
+r = api.post(""/orders"",headers=sv1_headers,json={""items"":items})
+after = (stock(api,aid),stock(api,bid))
+data = check(r,409,code=""OUT_OF_STOCK"")
+assert data[""error""][""dish_id""] == bid
+assert after == before, f""Stocks expected {before}, actual {after}""",test_orders.py:78
+REQ-09,test_negative_missing_dish_atomic,negative,POST /orders; GET /dishes/{id},Không tham số hóa,"did = fresh_dish[""id""]
+before = stock(api,did)
+r = api.post(""/orders"",headers=sv1_headers,json={""items"":[line(did,2),line(999999,1)]})
+after = stock(api,did)
+data = check(r,404,code=""DISH_NOT_FOUND"")
+assert data[""error""][""dish_id""] == 999999 and after == before",test_orders.py:91
+REQ-09,test_negative_missing_before_stock_validation,negative,POST /orders; GET /dishes/{id},Không tham số hóa,"_, a = create_dish(stock=0)
+did = a.json()[""id""]
+r = api.post(""/orders"",headers=sv1_headers,json={""items"":[line(did,1),line(999999,1)]})
+data = check(r,404,code=""DISH_NOT_FOUND"")
+assert data[""error""][""dish_id""] == 999999 and stock(api,did) == 0",test_orders.py:99
+REQ-10,test_positive_can_view_order,positive,GET /orders/{id},"pytest.mark.parametrize('role', ['owner', 'staff'])","created = check(order(),201,ORDER)
+headers = sv1_headers if role==""owner"" else staff_headers
+assert check(api.get(f""/orders/{created['id']}"",headers=headers),200,ORDER) == created",test_orders.py:109
+REQ-10,test_auth_order_access_denied,auth,GET /orders/{id},"pytest.mark.parametrize('role,status,code', [('other', 403, 'FORBIDDEN'), ('missing', 401, 'UNAUTHORIZED'), ('invalid', 401, 'UNAUTHORIZED')])","data = check(order(),201,ORDER)
+headers = {""other"":sv2_headers,""missing"":{},""invalid"":{""Authorization"":""Bearer invalid-test-token""}}[role]
+check(api.get(f""/orders/{data['id']}"",headers=headers),status,code=code)",test_orders.py:115
+REQ-10,test_negative_order_not_found,negative,GET /orders/{id},Không tham số hóa,"check(api.get(""/orders/999999"",headers=sv1_headers),404,code=""ORDER_NOT_FOUND"")",test_orders.py:120
+REQ-11,test_positive_cancel_restores_all_stock,positive,POST /orders/{id}/cancel,Không tham số hóa,"_, a = create_dish(stock=8)
+_, b = create_dish(stock=6)
+aid,bid = a.json()[""id""],b.json()[""id""]
+data = check(order(items=[line(aid,2),line(bid,3)]),201,ORDER)
+assert (stock(api,aid),stock(api,bid)) == (6,3)
+path = f""/orders/{data['id']}""
+cancelled = check(api.post(path+""/cancel"",headers=sv1_headers),200,ORDER)
+assert cancelled == {**data,""status"":""CANCELLED""}
+assert (stock(api,aid),stock(api,bid)) == (8,6)
+assert check(api.get(path,headers=sv1_headers),200,ORDER) == cancelled",test_orders.py:125
+REQ-11,test_positive_staff_cancel,positive,POST /orders/{id}/cancel,Không tham số hóa,"did = fresh_dish[""id""]
+order_data = check(order(items=[line(did,1)]),201,ORDER)
+path = f""/orders/{order_data['id']}""
+assert check(api.post(path+""/cancel"",headers=staff_headers),200,ORDER)[""status""] == ""CANCELLED""
+assert stock(api,did) == fresh_dish[""stock""]
+assert check(api.get(path,headers=staff_headers),200,ORDER)[""status""] == ""CANCELLED""",test_orders.py:136
+REQ-11,test_negative_cancel_twice_no_double_restore,negative,POST /orders/{id}/cancel,Không tham số hóa,"did = fresh_dish[""id""]
+o = check(order(items=[line(did,1)]),201,ORDER)
+path = f""/orders/{o['id']}/cancel""
+check(api.post(path,headers=sv1_headers),200,ORDER)
+check(api.post(path,headers=sv1_headers),409,code=""INVALID_STATUS"")
+assert stock(api,did) == fresh_dish[""stock""]",test_orders.py:144
+REQ-11,test_negative_nonpending_cancel,negative,POST /orders/{id}/cancel,"pytest.mark.parametrize('phase', ['PREPARING', 'DONE'])","did = fresh_dish[""id""]
+o = check(order(items=[line(did,1)]),201,ORDER)
+path = f""/orders/{o['id']}""
+check(api.patch(path+""/status"",headers=staff_headers,json={""status"":""PREPARING""}),200,ORDER)
+if phase==""DONE"":
+            check(api.patch(path+""/status"",headers=staff_headers,json={""status"":""DONE""}),200,ORDER)
+check(api.post(path+""/cancel"",headers=sv1_headers),409,code=""INVALID_STATUS"")
+assert stock(api,did) == fresh_dish[""stock""]-1
+assert check(api.get(path,headers=sv1_headers),200,ORDER)[""status""] == phase",test_orders.py:153
+REQ-11,test_auth_cancel_other_order_no_state_change,auth,POST /orders/{id}/cancel,"pytest.mark.parametrize('role,status,code', [('other', 403, 'FORBIDDEN'), ('missing', 401, 'UNAUTHORIZED'), ('invalid', 401, 'UNAUTHORIZED')])","did = fresh_dish[""id""]
+o = check(order(items=[line(did,2)]),201,ORDER)
+path = f""/orders/{o['id']}""
+headers = {""other"":sv2_headers,""missing"":{},""invalid"":{""Authorization"":""Bearer invalid-test-token""}}[role]
+r = api.post(path+""/cancel"",headers=headers)
+current = check(api.get(path,headers=sv1_headers),200,ORDER)
+after = stock(api,did)
+assert (r.status_code,current[""status""],after) == (status,""PENDING"",fresh_dish[""stock""]-2)
+check(r,status,code=code)
+assert current == o",test_orders.py:165
+REQ-11,test_negative_cancel_missing_order,negative,POST /orders/{id}/cancel,Không tham số hóa,"check(api.post(""/orders/999999/cancel"",headers=sv1_headers),404,code=""ORDER_NOT_FOUND"")",test_orders.py:177
+REQ-12,test_positive_valid_transitions,positive,PATCH /orders/{id}/status; HTTP contract,Không tham số hóa,"o = check(order(),201,ORDER)
+path = f""/orders/{o['id']}""
+for phase in [""PREPARING"",""DONE""]:
+            current = check(api.patch(path+""/status"",headers=staff_headers,json={""status"":phase}),200,ORDER)
+            assert current == {**o,""status"":phase}
+            assert check(api.get(path,headers=sv1_headers),200,ORDER) == current",test_orders.py:182
+REQ-12,test_negative_invalid_transition_pending,negative,PATCH /orders/{id}/status; HTTP contract,"pytest.mark.parametrize('target', ['DONE', 'PENDING', 'CANCELLED', 'INVALID'])","o = check(order(),201,ORDER)
+path = f""/orders/{o['id']}""
+check(api.patch(path+""/status"",headers=staff_headers,json={""status"":target}),409,code=""INVALID_TRANSITION"",field=""status"")
+assert check(api.get(path,headers=sv1_headers),200,ORDER) == o",test_orders.py:191
+REQ-12,test_negative_terminal_transition,negative,PATCH /orders/{id}/status; HTTP contract,"pytest.mark.parametrize('payload', [{}, {'status': None}, {'status': 'PREPARING'}], ids=['missing', 'null', 'reopen'])","o = check(order(),201,ORDER)
+path=f""/orders/{o['id']}""
+for phase in [""PREPARING"",""DONE""]:
+            check(api.patch(path+""/status"",headers=staff_headers,json={""status"":phase}),200,ORDER)
+response = api.patch(path+""/status"",headers=staff_headers,json=payload)
+check(response,409, code=""INVALID_TRANSITION"",field=""status"")
+assert check(api.get(path,headers=sv1_headers),200,ORDER) == {**o,""status"":""DONE""}",test_orders.py:198
+REQ-12,test_auth_status_staff_only,auth,PATCH /orders/{id}/status; HTTP contract,"pytest.mark.parametrize('role,status,code', [('student', 403, 'FORBIDDEN'), ('missing', 401, 'UNAUTHORIZED'), ('invalid', 401, 'UNAUTHORIZED')])","o = check(order(),201,ORDER)
+path=f""/orders/{o['id']}""
+headers = {""student"":sv1_headers,""missing"":{},""invalid"":{""Authorization"":""Bearer invalid-test-token""}}[role]
+check(api.patch(path+""/status"",headers=headers,json={""status"":""PREPARING""}),status,code=code)
+assert check(api.get(path,headers=sv1_headers),200,ORDER) == o",test_orders.py:208
+REQ-12,test_negative_status_missing_order,negative,PATCH /orders/{id}/status; HTTP contract,Không tham số hóa,"check(api.patch(""/orders/999999/status"",headers=staff_headers,json={""status"":""PREPARING""}),404,code=""ORDER_NOT_FOUND"")",test_orders.py:214
+REQ-12,test_negative_never_5xx,negative,PATCH /orders/{id}/status; HTTP contract,Không tham số hóa,"checks = [
+            (""page_bad"",lambda: api.get(""/dishes"",params={""page"":""abc""}),422,""INVALID_PARAM""),
+            (""limit_empty"",lambda: api.get(""/dishes"",params={""limit"":""""}),422,""INVALID_PARAM""),
+            (""limit_bad"",lambda: api.get(""/dishes"",params={""limit"":""abc""}),422,""INVALID_PARAM""),
+            (""bad_id"",lambda: api.get(""/dishes/abc""),422,""INVALID_PARAM""),
+            (""bad_json"",lambda: api.post(""/dishes"",headers={**staff_headers,""Content-Type"":""application/json""},data=""{""),400,""INVALID_JSON""),
+            (""empty_items"",lambda: api.post(""/orders"",headers=sv1_headers,json={""items"":[]}),422,""VALIDATION_ERROR""),
+            (""no_auth"",lambda: api.post(""/orders"",json={""items"":[]}),401,""UNAUTHORIZED""),
+        ]
+outcomes = [(name, fn(),status,code) for name,fn,status,code in checks]
+assert all(r.status_code < 500 for _,r,_,_ in outcomes), [(name,r.status_code) for name,r,_,_ in outcomes]
+for _,r,status,code in outcomes:
+            check(r,status,code=code)",test_orders.py:217

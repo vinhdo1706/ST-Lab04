@@ -1,0 +1,17 @@
+........................................................................ [ 52%]
+.........FFFF...................................................         [100%]
+=================================== FAILURES ===================================
+E   assert 86000 == 85000
+/content/stlab04_assignment/test_orders.py:16: assert 86000 == 85000
+E   assert 26000 == 25000
+/content/stlab04_assignment/test_orders.py:16: assert 26000 == 25000
+E   assert 251000 == 250000
+/content/stlab04_assignment/test_orders.py:16: assert 251000 == 250000
+E   assert 6000 == 5000
+/content/stlab04_assignment/test_orders.py:16: assert 6000 == 5000
+=========================== short test summary info ============================
+FAILED test_orders.py::TestReq08CreateOrder::test_positive_order_total_independent
+FAILED test_orders.py::TestReq08CreateOrder::test_edge_quantity_bounds[1] - a...
+FAILED test_orders.py::TestReq08CreateOrder::test_edge_quantity_bounds[10] - ...
+FAILED test_orders.py::TestReq08CreateOrder::test_edge_five_lines - assert 60...
+4 failed, 132 passed in 3.63s
